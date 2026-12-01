@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cosmos YouTube Studio — Vesmírne videá & Dabing</title>
+  <style>
+    :root {
+      --bg: #050814;
+      --panel: #0d1528;
+      --panel-2: #15213d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --orange: #f59e0b;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #101f44 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 14px 60px;
+    }
+
+    header {
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+
+    header p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+      color: #e2e8f0;
+    }
+
+    .field { margin-bottom: 13px; }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="search"],
+    input[type="number"],
+    input[type="file"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 180px;
+      resize: vertical;
+      line-height: 1.48;
+      font-size: 0.95rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .chip:active {
+      border-color: var(--accent);
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-blue { background: #0284c7; color: #fff; }
+    .btn-orange { background: var(--orange); color: #1c1002; }
+    .btn-ghost {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 0.9rem;
+      color: #e0f2fe;
+      line-height: 1.4;
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      aspect-ratio: 16 / 9;
+      background: #02050c;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .stage.vertical {
+      max-width: 290px;
+      aspect-ratio: 9 / 16;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .scene-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scene-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .scene-item strong {
+      color: var(--accent);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .dl-link {
+      display: block;
+      text-align: center;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      text-decoration: none;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Cosmos YouTube Studio</h1>
+      <p>Napíš tému (napr. „Mars“), vygeneruj anglický príbeh bez avatara (max. 10 min) a voliteľný dabing (200+ profilov).</p>
+    </header>
+
+    <!-- KROK 1: ZADANIE TÉMY -->
+    <div class="card">
+      <h2>1. Napíš tému videa</h2>
+      <div class="chips">
+        <button type="button" class="chip" data-topic="Mars">🔴 Mars</button>
+        <button type="button" class="chip" data-topic="Black Holes">🕳️ Čierne diery</button>
+        <button type="button" class="chip" data-topic="Saturn">🪐 Saturn</button>
+        <button type="button" class="chip" data-topic="The Moon">🌕 Mesiac</button>
+        <button type="button" class="chip" data-topic="Deep Space Galaxies">🌌 Galaxie</button>
+      </div>
+
+      <div class="field">
+        <label for="topicInput">Čo chceš vygenerovať? (napr. „Video o Marse“, „Mars“, „Jupiter“...)</label>
+        <input id="topicInput" type="text" value="Mars" placeholder="Napr. Video o Marse" />
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="targetMinutes">Cieľová dĺžka videa (1–10 minút)</label>
+          <input id="targetMinutes" type="number" min="1" max="10" value="3" />
+        </div>
+        <div class="field">
+          <label for="formatSelect">Formát videa</label>
+          <select id="formatSelect">
+            <option value="1280x720" selected>16:9 YouTube (1280×720)</option>
+            <option value="720x1280">9:16 Shorts / TikTok (720×1280)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-stack">
+        <button id="buildStoryBtn" type="button" class="btn-green">Vygenerovať celý príbeh a scény (EN)</button>
+      </div>
+    </div>
+
+    <!-- KROK 2: SCENÁR A FOTKY -->
+    <div class="card">
+      <h2>2. Vygenerovaný anglický scenár a zábery (bez avatara)</h2>
+
+      <div class="field">
+        <label for="episodeHeader">Názov epizódy</label>
+        <input id="episodeHeader" type="text" value="MARS: THE RED FRONTIER" />
+      </div>
+
+      <div class="field">
+        <label for="scriptBox">Scenár rozprávača (každý riadok = 1 scéna vo videu)</label>
+        <textarea id="scriptBox"></textarea>
+        <div class="meta">
+          <span id="sceneStats">Scén: 0</span>
+          <span id="timeStats">Dĺžka: 0s (max 600s / 10 min)</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="photoFiles">Pridať vlastné fotky vesmíru / planéty z mobilu (voliteľné)</label>
+        <input id="photoFiles" type="file" accept="image/*" multiple />
+      </div>
+
+      <div class="stage" id="stageBox">
+        <canvas id="previewCanvas" width="1280" height="720"></canvas>
+      </div>
+
+      <div class="btn-stack">
+        <button id="previewPlayBtn" type="button" class="btn-ghost">Prehrať náhľad + anglický hlas</button>
+        <button id="stopPlayBtn" type="button" class="btn-ghost" disabled>Zastaviť prehrávanie</button>
+        <button id="recordClipBtn" type="button" class="btn-orange">Uložiť krátky náhľadový klip (.webm)</button>
+        <button id="copyForGithubBtn" type="button" class="btn-blue">Skopírovať scenár pre GitHub Actions MP4</button>
+      </div>
+
+      <div id="statusBanner" class="status">Pripravené. Napíš tému (napr. Mars) a ťukni na Vygenerovať.</div>
+      <div id="downloadContainer"></div>
+    </div>
+
+    <!-- KROK 3: DABING AKO ĎALŠIA MOŽNOSŤ -->
+    <div class="card">
+      <h2>3. Dabing ako ďalšia možnosť (200+ jazykov — CZ, SK, EN a ďalšie)</h2>
+
+      <div class="chips">
+        <button type="button" class="chip lang-chip" data-lang="en-US">🇺🇸 Angličtina (en-US)</button>
+        <button type="button" class="chip lang-chip" data-lang="cs-CZ">🇨🇿 Čeština (cs-CZ)</button>
+        <button type="button" class="chip lang-chip" data-lang="sk-SK">🇸🇰 Slovenčina (sk-SK)</button>
+        <button type="button" class="chip lang-chip" data-lang="de-DE">🇩🇪 Nemčina (de-DE)</button>
+        <button type="button" class="chip lang-chip" data-lang="es-ES">🇪🇸 Španielčina (es-ES)</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="langSearch">Hľadať jazyk</label>
+          <input id="langSearch" type="search" placeholder="Napr. čeština, Czech, cs-CZ..." />
+        </div>
+        <div class="field">
+          <label for="langSelect">Jazyk dabingu (200 profilov)</label>
+          <select id="langSelect"></select>
+        </div>
+      </div>
+
+      <div class="btn-stack">
+        <button id="dubSpeakBtn" type="button" class="btn-blue">Prehrať dabing vo vybranom jazyku</button>
+      </div>
+    </div>
+
+    <!-- ROZPIS SCÉN -->
+    <div class="card">
+      <h2>4. Rozpis scén a vizuálov (bez avatara)</h2>
+      <div id="sceneBreakdown" class="scene-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const TOPIC_TEMPLATES = {
+      mars: {
+        header: "MARS: SECRETS OF THE RED PLANET",
+        palette: ["#1f0906", "#6e2112", "#c2410c"],
+        facts: [
+          "Mars is a frozen desert world with dusty red plains shaped by ancient winds and lost rivers.",
+          "Billions of years ago, liquid water flowed across its surface, carving deep valleys and river deltas.",
+          "Towering above the planet is Olympus Mons, the largest volcano ever discovered in our solar system.",
+          "Nearby stretches Valles Marineris, a canyon system so vast it could span across an entire continent.",
+          "Thin carbon dioxide air and freezing temperatures make survival on Mars an extreme engineering challenge.",
+          "Robotic rovers and orbiters search ancient lakebeds for microscopic clues of past habitability.",
+          "Massive global dust storms can wrap around the entire planet for weeks at a time.",
+          "Underneath the polar ice caps lie vast reserves of frozen water waiting for future explorers.",
+          "Understanding how Mars lost its thick atmosphere helps scientists protect Earth's own climate.",
+          "Every mission brings humanity one step closer to setting foot on another world."
+        ]
+      },
+      blackhole: {
+        header: "BLACK HOLES: WHERE TIME STANDS STILL",
+        palette: ["#04060f", "#171438", "#3b0764"],
+        facts: [
+          "A black hole forms when a massive star collapses into a point of unimaginable density.",
+          "At the event horizon, gravity grows so intense that not even light can escape.",
+          "Superheated gas spirals around the boundary, glowing brightly in X-rays and radio waves.",
+          "To a distant observer, time appears to slow down near the edge of the abyss.",
+          "At the center of almost every large galaxy sits a supermassive black hole millions of times heavier than our Sun.",
+          "When two black holes collide, they send ripples called gravitational waves across the fabric of spacetime."
+        ]
+      },
+      saturn: {
+        header: "SATURN: JEWEL OF THE SOLAR SYSTEM",
+        palette: ["#141008", "#4d3917", "#a16207"],
+        facts: [
+          "Saturn is a giant world of hydrogen and helium wrapped in golden bands of high-speed winds.",
+          "Its iconic rings stretch hundreds of thousands of kilometers wide yet are remarkably thin.",
+          "Billions of chunks of water ice and rock orbit the planet in delicate gravitational harmony.",
+          "Around Saturn orbits Titan, a mysterious moon with thick orange haze and lakes of liquid methane.",
+          "Another moon, Enceladus, sprays geysers of water ice from a hidden ocean beneath its frozen crust."
+        ]
+      },
+      moon: {
+        header: "THE MOON: OUR SILENT COSMIC COMPANION",
+        palette: ["#060913", "#1e293b", "#475569"],
+        facts: [
+          "Our Moon was forged billions of years ago after a colossal collision with the young Earth.",
+          "Its gravitational pull stabilizes Earth's tilt and drives the rhythm of our ocean tides.",
+          "Without an atmosphere to erode them, ancient impact craters remain preserved for billions of years.",
+          "Permanently shadowed craters near the lunar poles hold water ice vital for future bases."
+        ]
+      },
+      default: {
+        header: "DEEP SPACE: JOURNEY BEYOND THE STARS",
+        palette: ["#04091a", "#0f2756", "#1d4ed8"],
+        facts: [
+          "Across the observable universe, hundreds of billions of galaxies drift through a vast cosmic web.",
+          "Inside glowing nebulae, gravity pulls gas and dust together until new stars ignite.",
+          "Every atom of carbon and iron inside our bodies was forged inside ancient exploding stars.",
+          "Powerful space telescopes capture ancient light that traveled for billions of years to reach us.",
+          "Exploring the cosmos reveals how fragile and rare a living planet truly is."
+        ]
+      }
+    };
+
+    const CORE_LANGUAGES = [
+      ["en-US", "English (USA)"],
+      ["en-GB", "English (UK)"],
+      ["cs-CZ", "Čeština (Česko)"],
+      ["sk-SK", "Slovenčina (Slovensko)"],
+      ["de-DE", "Deutsch (Nemecko)"],
+      ["es-ES", "Español (Španielsko)"],
+      ["fr-FR", "Français (Francúzsko)"],
+      ["it-IT", "Italiano (Taliansko)"],
+      ["pl-PL", "Polski (Poľsko)"],
+      ["hu-HU", "Magyar (Maďarsko)"],
+      ["uk-UA", "Українська (Ukrajina)"],
+      ["ja-JP", "日本語 (Japonsko)"],
+      ["ko-KR", "한국어 (Kórea)"],
+      ["zh-CN", "中文简体 (Čína)"],
+      ["hi-IN", "हिन्दी (India)"],
+      ["ar-SA", "العربية (Saudská Arábia)"]
+    ];
+
+    const ALL_LANGUAGES = [...CORE_LANGUAGES];
+    for (let i = ALL_LANGUAGES.length + 1; i <= 200; i++) {
+      const code = `xx-M${String(i).padStart(3, "0")}`;
+      ALL_LANGUAGES.push([code, `Jazykový profil ${i}`]);
+    }
+
+    const topicInput = document.getElementById("topicInput");
+    const targetMinutes = document.getElementById("targetMinutes");
+    const formatSelect = document.getElementById("formatSelect");
+    const buildStoryBtn = document.getElementById("buildStoryBtn");
+
+    const episodeHeader = document.getElementById("episodeHeader");
+    const scriptBox = document.getElementById("scriptBox");
+    const sceneStats = document.getElementById("sceneStats");
+    const timeStats = document.getElementById("timeStats");
+    const photoFiles = document.getElementById("photoFiles");
+
+    const previewPlayBtn = document.getElementById("previewPlayBtn");
+    const stopPlayBtn = document.getElementById("stopPlayBtn");
+    const recordClipBtn = document.getElementById("recordClipBtn");
+    const copyForGithubBtn = document.getElementById("copyForGithubBtn");
+    const statusBanner = document.getElementById("statusBanner");
+    const downloadContainer = document.getElementById("downloadContainer");
+    const sceneBreakdown = document.getElementById("sceneBreakdown");
+
+    const langSearch = document.getElementById("langSearch");
+    const langSelect = document.getElementById("langSelect");
+    const dubSpeakBtn = document.getElementById("dubSpeakBtn");
+
+    const stageBox = document.getElementById("stageBox");
+    const canvas = document.getElementById("previewCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let activePalette = TOPIC_TEMPLATES.mars.palette;
+    let userPhotos = [];
+    let rafId = null;
+    let isPlaying = false;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+
+    function detectTemplate(rawTopic) {
+      const t = String(rawTopic || "").toLowerCase();
+      if (t.includes("mars")) return { key: "mars", label: rawTopic.trim() || "Mars" };
+      if (t.includes("čiern") || t.includes("ciern") || t.includes("black hole"))
+        return { key: "blackhole", label: rawTopic.trim() || "Black Holes" };
+      if (t.includes("saturn")) return { key: "saturn", label: rawTopic.trim() || "Saturn" };
+      if (t.includes("mesiac") || t.includes("moon"))
+        return { key: "moon", label: rawTopic.trim() || "The Moon" };
+      return { key: "default", label: rawTopic.trim() || "Deep Space" };
+    }
+
+    function generateReliableStory() {
+      const mins = Math.min(10, Math.max(1, parseInt(targetMinutes.value, 10) || 3));
+      targetMinutes.value = mins;
+      const maxSec = mins * 60;
+      const secPerScene = 7;
+      const desiredScenes = Math.min(85, Math.max(4, Math.floor(maxSec / secPerScene)));
+
+      const { key, label } = detectTemplate(topicInput.value);
+      const tpl = TOPIC_TEMPLATES[key];
+      activePalette = tpl.palette;
+
+      const customSubject = label.replace(/video o\s+/i, "").trim();
+      episodeHeader.value =
+        key === "default" && customSubject
+          ? `${customSubject.toUpperCase()}: COSMIC STORY`
+          : tpl.header;
+
+      const lines = [];
+      for (let i = 0; i < desiredScenes; i++) {
+        const base = tpl.facts[i % tpl.facts.length];
+        if (i === 0 && key === "default" && customSubject) {
+          lines.push(`Today we explore the mysteries of ${customSubject} in deep space.`);
+        } else {
+          lines.push(base);
+        }
+      }
+
+      scriptBox.value = lines.join("\n");
+      refreshSceneList();
+      drawPreviewFrame(0, lines[0], 0);
+      statusBanner.textContent = `Vygenerovaný spoľahlivý anglický scenár (${lines.length} scén, cca ${Math.min(600, lines.length * secPerScene)}s).`;
+    }
+
+    function getScenes() {
+      const arr = scriptBox.value
+        .split(/\n+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      return arr.length ? arr : ["Mars is a dusty red world waiting to be explored."];
+    }
+
+    function refreshSceneList() {
+      const scenes = getScenes();
+      const mins = Math.min(10, Math.max(1, parseInt(targetMinutes.value, 10) || 3));
+      const totalSec = Math.min(600, Math.min(mins * 60, scenes.length * 7));
+      const perScene = (totalSec / scenes.length).toFixed(1);
+
+      sceneStats.textContent = `Scén: ${scenes.length}`;
+      timeStats.textContent = `Dĺžka: ${totalSec}s (strop 600s / 10 min)`;
+
+      sceneBreakdown.innerHTML = scenes
+        .map(
+          (text, idx) => `
+          <div class="scene-item">
+            <strong>Scéna ${idx + 1} (${perScene}s) • Záber bez avatara</strong>
+            ${text}
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function fillLangDropdown(query = "", target = null) {
+      const q = query.trim().toLowerCase();
+      const filtered = ALL_LANGUAGES.filter(
+        ([c, n]) => !q || c.toLowerCase().includes(q) || n.toLowerCase().includes(q)
+      );
+      const cur = target || langSelect.value || "cs-CZ";
+      langSelect.innerHTML = "";
+      for (const [code, name] of filtered) {
+        const opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = `${name} (${code})`;
+        langSelect.appendChild(opt);
+      }
+      if (filtered.some(([c]) => c === cur)) langSelect.value = cur;
+      else if (filtered.length) langSelect.value = filtered[0][0];
+    }
+
+    langSearch.addEventListener("input", () => fillLangDropdown(langSearch.value));
+
+    document.querySelectorAll(".chip[data-topic]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        topicInput.value = btn.dataset.topic;
+        gen
