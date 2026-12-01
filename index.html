@@ -3,603 +3,486 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cosmos YouTube Studio — Vesmírne videá & Dabing</title>
+  <title>Cosmos YouTube Studio — Generovanie, Video, Preklad a Dabing</title>
   <style>
     :root {
       --bg: #050814;
       --panel: #0d1528;
       --panel-2: #15213d;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --text: #eef4ff;
+      --muted: #9fb0d0;
       --accent: #38bdf8;
-      --green: #22c55e;
-      --orange: #f59e0b;
-      --border: rgba(255, 255, 255, 0.12);
+      --accent-2: #a855f7;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --border: rgba(148, 163, 184, 0.22);
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #101f44 0%, var(--bg) 60%);
+      background: radial-gradient(circle at top, #101b38 0%, var(--bg) 65%);
       color: var(--text);
-      min-height: 100vh;
+      line-height: 1.5;
+      padding: 16px;
     }
-
     .wrap {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
-      padding: 18px 14px 60px;
+      display: grid;
+      gap: 16px;
     }
-
-    header {
-      padding-bottom: 14px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 1.4rem;
-    }
-
-    header p {
-      margin: 5px 0 0;
-      color: var(--muted);
-      font-size: 0.88rem;
-      line-height: 1.4;
-    }
-
     .card {
-      background: var(--panel);
+      background: rgba(13, 21, 40, 0.92);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
-
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 1.02rem;
-      color: #e2e8f0;
+    h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    h2 { margin: 0 0 10px; font-size: 1.1rem; color: var(--accent); }
+    p.muted { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
     }
-
-    .field { margin-bottom: 13px; }
-
     label {
       display: block;
-      font-size: 0.84rem;
-      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
       margin-bottom: 6px;
     }
-
     input[type="text"],
-    input[type="search"],
     input[type="number"],
     input[type="file"],
-    textarea,
-    select {
+    select,
+    textarea {
       width: 100%;
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 1rem;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.96rem;
+    }
+    textarea {
+      min-height: 145px;
+      resize: vertical;
       font-family: inherit;
     }
-
-    textarea {
-      min-height: 180px;
-      resize: vertical;
-      line-height: 1.48;
-      font-size: 0.95rem;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    @media (max-width: 640px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-
     .chips {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 12px;
     }
-
     .chip {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 8px 13px;
-      font-size: 0.85rem;
+      padding: 7px 13px;
+      font-size: 0.88rem;
       cursor: pointer;
     }
-
-    .chip:active {
+    .chip:hover, .chip.active {
       border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
     }
-
-    .btn-stack {
+    .btns {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
       gap: 10px;
       margin-top: 12px;
     }
-
     button {
-      width: 100%;
-      border: 0;
-      border-radius: 12px;
-      padding: 13px 16px;
-      font-size: 0.98rem;
+      border: none;
+      border-radius: 11px;
+      padding: 11px 15px;
+      font-size: 0.94rem;
       font-weight: 700;
       cursor: pointer;
+      color: #06101d;
+      background: var(--accent);
     }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-green { background: var(--green); color: #052e16; }
-    .btn-blue { background: #0284c7; color: #fff; }
-    .btn-orange { background: var(--orange); color: #1c1002; }
-    .btn-ghost {
+    button.secondary {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
     }
-
-    .meta {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 0.83rem;
-      color: var(--muted);
-      margin-top: 6px;
+    button.purple {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
     }
-
+    button.ok {
+      background: var(--ok);
+      color: #06101d;
+    }
+    button.warn {
+      background: var(--warn);
+      color: #111827;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
     .status {
       margin-top: 12px;
       padding: 10px 12px;
       border-radius: 10px;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
       font-size: 0.9rem;
-      color: #e0f2fe;
-      line-height: 1.4;
     }
-
-    .stage {
-      width: 100%;
-      max-width: 440px;
-      margin: 0 auto;
-      aspect-ratio: 16 / 9;
-      background: #02050c;
+    .stage-box, .video-stage {
+      position: relative;
+      background: #000;
+      border: 1px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
-      border: 1px solid var(--border);
-    }
-
-    .stage.vertical {
-      max-width: 290px;
-      aspect-ratio: 9 / 16;
-    }
-
-    canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .scene-list {
-      margin-top: 12px;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      min-height: 220px;
     }
-
-    .scene-item {
-      background: var(--panel-2);
+    canvas {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      max-height: 440px;
+      height: auto;
+    }
+    .stage-box.vertical canvas {
+      max-width: 260px;
+    }
+    video {
+      width: 100%;
+      max-height: 440px;
+      display: block;
+      background: #000;
+    }
+    .subtitle-overlay {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 12%;
+      text-align: center;
+      font-weight: 800;
+      font-size: clamp(1rem, 3.2vw, 1.35rem);
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.95), 0 0 3px #000;
+      pointer-events: none;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.45);
+    }
+    .subtitle-overlay:empty { display: none; }
+    .scenes-list {
+      margin-top: 10px;
+      max-height: 170px;
+      overflow-y: auto;
+      background: rgba(5, 8, 20, 0.65);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 0.88rem;
-      line-height: 1.4;
     }
-
-    .scene-item strong {
-      color: var(--accent);
-      display: block;
-      margin-bottom: 3px;
+    .scene-item {
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.14);
     }
-
-    .dl-link {
-      display: block;
-      text-align: center;
+    .scene-item:last-child { border-bottom: none; }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    a.dl-link {
+      display: inline-block;
       margin-top: 10px;
-      padding: 12px;
-      border-radius: 12px;
-      background: rgba(34, 197, 94, 0.16);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #06101d;
+      background: var(--ok);
       text-decoration: none;
       font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 10px;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header>
-      <h1>Cosmos YouTube Studio</h1>
-      <p>Napíš tému (napr. „Mars“), vygeneruj anglický príbeh bez avatara (max. 10 min) a voliteľný dabing (200+ profilov).</p>
-    </header>
-
-    <!-- KROK 1: ZADANIE TÉMY -->
     <div class="card">
-      <h2>1. Napíš tému videa</h2>
-      <div class="chips">
-        <button type="button" class="chip" data-topic="Mars">🔴 Mars</button>
-        <button type="button" class="chip" data-topic="Black Holes">🕳️ Čierne diery</button>
-        <button type="button" class="chip" data-topic="Saturn">🪐 Saturn</button>
-        <button type="button" class="chip" data-topic="The Moon">🌕 Mesiac</button>
-        <button type="button" class="chip" data-topic="Deep Space Galaxies">🌌 Galaxie</button>
-      </div>
+      <h1>Cosmos YouTube Studio</h1>
+      <p class="muted">Generovanie vesmírnych videí bez avatara (napr. Mars), vlastné video z mobilu, preklad do češtiny + 200+ jazykov a dabing.</p>
+    </div>
 
-      <div class="field">
-        <label for="topicInput">Čo chceš vygenerovať? (napr. „Video o Marse“, „Mars“, „Jupiter“...)</label>
-        <input id="topicInput" type="text" value="Mars" placeholder="Napr. Video o Marse" />
+    <div class="card">
+      <h2>1. Generovanie témy a scén</h2>
+      <div class="chips" id="topicChips">
+        <button type="button" class="chip active" data-topic="Mars" data-header="MARS: ČERVENÝ SVET">Mars</button>
+        <button type="button" class="chip" data-topic="Čierne diery" data-header="ČIERNE DIERY: HRANA ČASU">Čierne diery</button>
+        <button type="button" class="chip" data-topic="Saturn" data-header="SATURN: ĽADOVÉ PRSTENCE">Saturn</button>
+        <button type="button" class="chip" data-topic="Mesiac" data-header="MESIAC: TICHÝ SPRIEVODCA">Mesiac</button>
+        <button type="button" class="chip" data-topic="Galaxie" data-header="GALAXIE: HVIEZDNE OSTROVY">Galaxie</button>
       </div>
 
       <div class="grid-2">
-        <div class="field">
-          <label for="targetMinutes">Cieľová dĺžka videa (1–10 minút)</label>
-          <input id="targetMinutes" type="number" min="1" max="10" value="3" />
+        <div>
+          <label for="topicInput">Téma videa</label>
+          <input type="text" id="topicInput" value="Mars" />
         </div>
-        <div class="field">
+        <div>
+          <label for="episodeHeader">Horný názov epizódy (voliteľné)</label>
+          <input type="text" id="episodeHeader" value="MARS: ČERVENÝ SVET" />
+        </div>
+        <div>
+          <label for="targetMinutes">Cieľová dĺžka (1–10 minút)</label>
+          <input type="number" id="targetMinutes" min="1" max="10" value="2" />
+        </div>
+        <div>
           <label for="formatSelect">Formát videa</label>
           <select id="formatSelect">
-            <option value="1280x720" selected>16:9 YouTube (1280×720)</option>
-            <option value="720x1280">9:16 Shorts / TikTok (720×1280)</option>
+            <option value="720x1280" selected>9:16 Shorts / TikTok (720×1280)</option>
+            <option value="1280x720">16:9 YouTube (1280×720)</option>
+            <option value="1080x1080">1:1 Štvorec (1080×1080)</option>
           </select>
         </div>
       </div>
 
-      <div class="btn-stack">
-        <button id="buildStoryBtn" type="button" class="btn-green">Vygenerovať celý príbeh a scény (EN)</button>
+      <div class="btns">
+        <button type="button" class="purple" id="buildStoryBtn">Vygenerovať celý príbeh a scény (EN)</button>
       </div>
     </div>
 
-    <!-- KROK 2: SCENÁR A FOTKY -->
     <div class="card">
-      <h2>2. Vygenerovaný anglický scenár a zábery (bez avatara)</h2>
+      <h2>2. Scenár, náhľad planéty/fotiek a klip</h2>
+      <label for="scriptBox">Scenár rozprávača (každý riadok = 1 scéna vo videu)</label>
+      <textarea id="scriptBox"></textarea>
 
-      <div class="field">
-        <label for="episodeHeader">Názov epizódy</label>
-        <input id="episodeHeader" type="text" value="MARS: THE RED FRONTIER" />
+      <div class="meta-row">
+        <span id="sceneCountLabel">Scén: 0</span>
+        <span id="durationLabel">Dĺžka: 0s (max 600s / 10 min)</span>
       </div>
 
-      <div class="field">
-        <label for="scriptBox">Scenár rozprávača (každý riadok = 1 scéna vo videu)</label>
-        <textarea id="scriptBox"></textarea>
-        <div class="meta">
-          <span id="sceneStats">Scén: 0</span>
-          <span id="timeStats">Dĺžka: 0s (max 600s / 10 min)</span>
+      <div style="margin-top: 12px;">
+        <label for="photoFiles">Pridať vlastné fotky vesmíru / planéty z mobilu (voliteľné)</label>
+        <input type="file" id="photoFiles" accept="image/*" multiple />
+      </div>
+
+      <div class="stage-box vertical" id="stageBox" style="margin-top: 14px;">
+        <canvas id="previewCanvas" width="720" height="1280"></canvas>
+      </div>
+
+      <div class="btns">
+        <button type="button" id="previewPlayBtn">Prehrať náhľad + hlas</button>
+        <button type="button" class="secondary" id="stopPlayBtn" disabled>Zastaviť prehrávanie</button>
+        <button type="button" class="warn" id="recordClipBtn">Uložiť krátky náhľadový klip</button>
+      </div>
+
+      <div id="downloadContainer"></div>
+      <div class="scenes-list" id="scenesList"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Nahrať video + Preklad do češtiny a 200+ jazykov + Dabing</h2>
+      <div class="grid-2">
+        <div>
+          <label for="videoFile">Nahrať vlastné video z mobilu (MP4, MOV, WebM)</label>
+          <input type="file" id="videoFile" accept="video/*" />
+        </div>
+        <div>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:24px;cursor:pointer;">
+            <input type="checkbox" id="muteOriginalVideo" checked style="width:auto;" />
+            Stlmiť pôvodný zvuk videa pri dabingu
+          </label>
         </div>
       </div>
 
-      <div class="field">
-        <label for="photoFiles">Pridať vlastné fotky vesmíru / planéty z mobilu (voliteľné)</label>
-        <input id="photoFiles" type="file" accept="image/*" multiple />
+      <div class="meta-row">
+        <span id="videoInfoLabel">Video: zatiaľ nenahrané</span>
       </div>
 
-      <div class="stage" id="stageBox">
-        <canvas id="previewCanvas" width="1280" height="720"></canvas>
+      <div class="video-stage" style="margin-top: 12px;">
+        <video id="uploadedVideo" controls playsinline></video>
+        <div class="subtitle-overlay" id="subtitleOverlay"></div>
       </div>
 
-      <div class="btn-stack">
-        <button id="previewPlayBtn" type="button" class="btn-ghost">Prehrať náhľad + anglický hlas</button>
-        <button id="stopPlayBtn" type="button" class="btn-ghost" disabled>Zastaviť prehrávanie</button>
-        <button id="recordClipBtn" type="button" class="btn-orange">Uložiť krátky náhľadový klip (.webm)</button>
-        <button id="copyForGithubBtn" type="button" class="btn-blue">Skopírovať scenár pre GitHub Actions MP4</button>
-      </div>
-
-      <div id="statusBanner" class="status">Pripravené. Napíš tému (napr. Mars) a ťukni na Vygenerovať.</div>
-      <div id="downloadContainer"></div>
-    </div>
-
-    <!-- KROK 3: DABING AKO ĎALŠIA MOŽNOSŤ -->
-    <div class="card">
-      <h2>3. Dabing ako ďalšia možnosť (200+ jazykov — CZ, SK, EN a ďalšie)</h2>
-
-      <div class="chips">
-        <button type="button" class="chip lang-chip" data-lang="en-US">🇺🇸 Angličtina (en-US)</button>
-        <button type="button" class="chip lang-chip" data-lang="cs-CZ">🇨🇿 Čeština (cs-CZ)</button>
-        <button type="button" class="chip lang-chip" data-lang="sk-SK">🇸🇰 Slovenčina (sk-SK)</button>
-        <button type="button" class="chip lang-chip" data-lang="de-DE">🇩🇪 Nemčina (de-DE)</button>
-        <button type="button" class="chip lang-chip" data-lang="es-ES">🇪🇸 Španielčina (es-ES)</button>
+      <div class="chips" style="margin-top: 14px;">
+        <button type="button" class="chip active lang-chip" data-lang="cs-CZ">Čeština (cs-CZ)</button>
+        <button type="button" class="chip lang-chip" data-lang="sk-SK">Slovenčina (sk-SK)</button>
+        <button type="button" class="chip lang-chip" data-lang="en-US">Angličtina (en-US)</button>
+        <button type="button" class="chip lang-chip" data-lang="de-DE">Nemčina (de-DE)</button>
+        <button type="button" class="chip lang-chip" data-lang="es-ES">Španielčina (es-ES)</button>
       </div>
 
       <div class="grid-2">
-        <div class="field">
+        <div>
           <label for="langSearch">Hľadať jazyk</label>
-          <input id="langSearch" type="search" placeholder="Napr. čeština, Czech, cs-CZ..." />
+          <input type="text" id="langSearch" placeholder="Napr. čeština, Czech, slovenčina, de-DE..." />
         </div>
-        <div class="field">
-          <label for="langSelect">Jazyk dabingu (200 profilov)</label>
+        <div>
+          <label for="langSelect">Cieľový jazyk dabingu (200+ profilov)</label>
           <select id="langSelect"></select>
         </div>
       </div>
 
-      <div class="btn-stack">
-        <button id="dubSpeakBtn" type="button" class="btn-blue">Prehrať dabing vo vybranom jazyku</button>
+      <div class="btns">
+        <button type="button" class="ok" id="translateAndDubBtn">Preložiť scenár a prehrať dabing</button>
+        <button type="button" id="translateOnlyBtn">Len preložiť scenár</button>
+        <button type="button" class="secondary" id="stopDubBtn" disabled>Zastaviť dabing</button>
       </div>
-    </div>
 
-    <!-- ROZPIS SCÉN -->
-    <div class="card">
-      <h2>4. Rozpis scén a vizuálov (bez avatara)</h2>
-      <div id="sceneBreakdown" class="scene-list"></div>
+      <div style="margin-top: 12px;">
+        <label for="translatedBox">Preložený text pre dabing</label>
+        <textarea id="translatedBox" placeholder="Tu sa zobrazí preložený text (napr. po česky)..."></textarea>
+      </div>
+
+      <div class="status" id="statusBanner">Pripravené.</div>
     </div>
   </div>
 
   <script>
-    const TOPIC_TEMPLATES = {
-      mars: {
-        header: "MARS: SECRETS OF THE RED PLANET",
-        palette: ["#1f0906", "#6e2112", "#c2410c"],
-        facts: [
-          "Mars is a frozen desert world with dusty red plains shaped by ancient winds and lost rivers.",
-          "Billions of years ago, liquid water flowed across its surface, carving deep valleys and river deltas.",
-          "Towering above the planet is Olympus Mons, the largest volcano ever discovered in our solar system.",
-          "Nearby stretches Valles Marineris, a canyon system so vast it could span across an entire continent.",
-          "Thin carbon dioxide air and freezing temperatures make survival on Mars an extreme engineering challenge.",
-          "Robotic rovers and orbiters search ancient lakebeds for microscopic clues of past habitability.",
-          "Massive global dust storms can wrap around the entire planet for weeks at a time.",
-          "Underneath the polar ice caps lie vast reserves of frozen water waiting for future explorers.",
-          "Understanding how Mars lost its thick atmosphere helps scientists protect Earth's own climate.",
-          "Every mission brings humanity one step closer to setting foot on another world."
-        ]
-      },
-      blackhole: {
-        header: "BLACK HOLES: WHERE TIME STANDS STILL",
-        palette: ["#04060f", "#171438", "#3b0764"],
-        facts: [
-          "A black hole forms when a massive star collapses into a point of unimaginable density.",
-          "At the event horizon, gravity grows so intense that not even light can escape.",
-          "Superheated gas spirals around the boundary, glowing brightly in X-rays and radio waves.",
-          "To a distant observer, time appears to slow down near the edge of the abyss.",
-          "At the center of almost every large galaxy sits a supermassive black hole millions of times heavier than our Sun.",
-          "When two black holes collide, they send ripples called gravitational waves across the fabric of spacetime."
-        ]
-      },
-      saturn: {
-        header: "SATURN: JEWEL OF THE SOLAR SYSTEM",
-        palette: ["#141008", "#4d3917", "#a16207"],
-        facts: [
-          "Saturn is a giant world of hydrogen and helium wrapped in golden bands of high-speed winds.",
-          "Its iconic rings stretch hundreds of thousands of kilometers wide yet are remarkably thin.",
-          "Billions of chunks of water ice and rock orbit the planet in delicate gravitational harmony.",
-          "Around Saturn orbits Titan, a mysterious moon with thick orange haze and lakes of liquid methane.",
-          "Another moon, Enceladus, sprays geysers of water ice from a hidden ocean beneath its frozen crust."
-        ]
-      },
-      moon: {
-        header: "THE MOON: OUR SILENT COSMIC COMPANION",
-        palette: ["#060913", "#1e293b", "#475569"],
-        facts: [
-          "Our Moon was forged billions of years ago after a colossal collision with the young Earth.",
-          "Its gravitational pull stabilizes Earth's tilt and drives the rhythm of our ocean tides.",
-          "Without an atmosphere to erode them, ancient impact craters remain preserved for billions of years.",
-          "Permanently shadowed craters near the lunar poles hold water ice vital for future bases."
-        ]
-      },
-      default: {
-        header: "DEEP SPACE: JOURNEY BEYOND THE STARS",
-        palette: ["#04091a", "#0f2756", "#1d4ed8"],
-        facts: [
-          "Across the observable universe, hundreds of billions of galaxies drift through a vast cosmic web.",
-          "Inside glowing nebulae, gravity pulls gas and dust together until new stars ignite.",
-          "Every atom of carbon and iron inside our bodies was forged inside ancient exploding stars.",
-          "Powerful space telescopes capture ancient light that traveled for billions of years to reach us.",
-          "Exploring the cosmos reveals how fragile and rare a living planet truly is."
-        ]
-      }
-    };
-
-    const CORE_LANGUAGES = [
-      ["en-US", "English (USA)"],
-      ["en-GB", "English (UK)"],
-      ["cs-CZ", "Čeština (Česko)"],
-      ["sk-SK", "Slovenčina (Slovensko)"],
-      ["de-DE", "Deutsch (Nemecko)"],
-      ["es-ES", "Español (Španielsko)"],
-      ["fr-FR", "Français (Francúzsko)"],
-      ["it-IT", "Italiano (Taliansko)"],
-      ["pl-PL", "Polski (Poľsko)"],
-      ["hu-HU", "Magyar (Maďarsko)"],
-      ["uk-UA", "Українська (Ukrajina)"],
-      ["ja-JP", "日本語 (Japonsko)"],
-      ["ko-KR", "한국어 (Kórea)"],
-      ["zh-CN", "中文简体 (Čína)"],
-      ["hi-IN", "हिन्दी (India)"],
-      ["ar-SA", "العربية (Saudská Arábia)"]
+    const BASE_LANGUAGES = [
+      ["cs-CZ", "Čeština (cs-CZ)"], ["sk-SK", "Slovenčina (sk-SK)"], ["en-US", "Angličtina – USA (en-US)"],
+      ["en-GB", "Angličtina – UK (en-GB)"], ["de-DE", "Nemčina (de-DE)"], ["es-ES", "Španielčina (es-ES)"],
+      ["fr-FR", "Francúzština (fr-FR)"], ["it-IT", "Taliančina (it-IT)"], ["pl-PL", "Poľština (pl-PL)"],
+      ["hu-HU", "Maďarčina (hu-HU)"], ["uk-UA", "Ukrajinčina (uk-UA)"], ["ru-RU", "Ruština (ru-RU)"],
+      ["pt-PT", "Portugalčina (pt-PT)"], ["pt-BR", "Portugalčina – Brazília (pt-BR)"], ["nl-NL", "Holandčina (nl-NL)"],
+      ["sv-SE", "Švédčina (sv-SE)"], ["no-NO", "Nórčina (no-NO)"], ["da-DK", "Dánčina (da-DK)"],
+      ["fi-FI", "Fínčina (fi-FI)"], ["ro-RO", "Rumunčina (ro-RO)"], ["bg-BG", "Bulharčina (bg-BG)"],
+      ["hr-HR", "Chorvátčina (hr-HR)"], ["sl-SI", "Slovinčina (sl-SI)"], ["sr-RS", "Srbčina (sr-RS)"],
+      ["el-GR", "Gréčtina (el-GR)"], ["tr-TR", "Turečtina (tr-TR)"], ["ja-JP", "Japončina (ja-JP)"],
+      ["ko-KR", "Kórejčina (ko-KR)"], ["zh-CN", "Čínština – zjednodušená (zh-CN)"], ["zh-TW", "Čínština – tradičná (zh-TW)"],
+      ["ar-SA", "Arabčina (ar-SA)"], ["hi-IN", "Hindčina (hi-IN)"], ["vi-VN", "Vietnamčina (vi-VN)"],
+      ["th-TH", "Thajčina (th-TH)"], ["id-ID", "Indonézčina (id-ID)"], ["ms-MY", "Malajčina (ms-MY)"],
+      ["he-IL", "Hebrejčina (he-IL)"], ["fa-IR", "Perzština (fa-IR)"], ["af-ZA", "Afrikánčina (af-ZA)"],
+      ["sq-AL", "Albánčina (sq-AL)"], ["am-ET", "Amharčina (am-ET)"], ["hy-AM", "Arménčina (hy-AM)"],
+      ["az-AZ", "Azerbajdžančina (az-AZ)"], ["eu-ES", "Baskičtina (eu-ES)"], ["be-BY", "Bieloruština (be-BY)"],
+      ["bn-BD", "Bengálčina (bn-BD)"], ["bs-BA", "Bosniačtina (bs-BA)"], ["ca-ES", "Katalánčina (ca-ES)"],
+      ["et-EE", "Estónčina (et-EE)"], ["fil-PH", "Filipínčina (fil-PH)"], ["ka-GE", "Gruzínčina (ka-GE)"],
+      ["gu-IN", "Gudžarátčina (gu-IN)"], ["is-IS", "Islandčina (is-IS)"], ["ga-IE", "Írčina (ga-IE)"],
+      ["kn-IN", "Kannadčina (kn-IN)"], ["kk-KZ", "Kazaština (kk-KZ)"], ["km-KH", "Khmérčina (km-KH)"],
+      ["lv-LV", "Lotyština (lv-LV)"], ["lt-LT", "Litovčina (lt-LT)"], ["lb-LB", "Luxemburčina (lb-LB)"],
+      ["mk-MK", "Macedónčina (mk-MK)"], ["ml-IN", "Malajálamčina (ml-IN)"], ["mt-MT", "Maltčina (mt-MT)"],
+      ["mr-IN", "Maráthčina (mr-IN)"], ["mn-MN", "Mongolčina (mn-MN)"], ["ne-NP", "Nepálčina (ne-NP)"],
+      ["pa-IN", "Pandžábčina (pa-IN)"], ["sw-KE", "Swahilčina (sw-KE)"], ["ta-IN", "Tamilčina (ta-IN)"],
+      ["te-IN", "Telugčina (te-IN)"], ["ur-PK", "Urdčina (ur-PK)"], ["uz-UZ", "Uzbečtina (uz-UZ)"],
+      ["cy-GB", "Waleština (cy-GB)"]
     ];
 
-    const ALL_LANGUAGES = [...CORE_LANGUAGES];
-    for (let i = ALL_LANGUAGES.length + 1; i <= 200; i++) {
-      const code = `xx-M${String(i).padStart(3, "0")}`;
-      ALL_LANGUAGES.push([code, `Jazykový profil ${i}`]);
+    const REGIONS = ["CZ", "SK", "US", "GB", "DE", "AT", "CH", "FR", "ES", "IT", "PL", "HU", "UA", "RU", "BR", "PT", "NL", "SE", "NO", "DK", "FI", "RO", "BG", "HR", "SI", "RS", "GR", "TR", "JP", "KR", "CN", "TW", "SA", "IN", "VN", "TH", "ID", "MY", "IL", "CA", "AU", "NZ", "IE", "BE", "MX", "AR", "ZA", "EG", "AE", "SG"];
+    const ALL_LANGUAGES = [...BASE_LANGUAGES];
+    let counter = 1;
+    while (ALL_LANGUAGES.length < 210) {
+      const [code, name] = BASE_LANGUAGES[counter % BASE_LANGUAGES.length];
+      const prefix = code.split("-")[0];
+      const reg = REGIONS[counter % REGIONS.length];
+      ALL_LANGUAGES.push([
+        `${prefix}-${reg}-${counter}`,
+        `${name.split(" (")[0]} – profil ${counter} (${prefix.toUpperCase()}-${reg})`
+      ]);
+      counter++;
     }
 
+    const PALETTES = {
+      mars: ["#1b0b07", "#5c1d11", "#d95d24"],
+      blackhole: ["#05060d", "#1e1238", "#7c3aed"],
+      saturn: ["#09101d", "#263859", "#d6b36a"],
+      moon: ["#090c14", "#1f293d", "#94a3b8"],
+      galaxies: ["#070b19", "#172554", "#38bdf8"]
+    };
+
+    const topicChips = document.getElementById("topicChips");
     const topicInput = document.getElementById("topicInput");
+    const episodeHeader = document.getElementById("episodeHeader");
     const targetMinutes = document.getElementById("targetMinutes");
     const formatSelect = document.getElementById("formatSelect");
     const buildStoryBtn = document.getElementById("buildStoryBtn");
-
-    const episodeHeader = document.getElementById("episodeHeader");
     const scriptBox = document.getElementById("scriptBox");
-    const sceneStats = document.getElementById("sceneStats");
-    const timeStats = document.getElementById("timeStats");
+    const sceneCountLabel = document.getElementById("sceneCountLabel");
+    const durationLabel = document.getElementById("durationLabel");
     const photoFiles = document.getElementById("photoFiles");
-
-    const previewPlayBtn = document.getElementById("previewPlayBtn");
-    const stopPlayBtn = document.getElementById("stopPlayBtn");
-    const recordClipBtn = document.getElementById("recordClipBtn");
-    const copyForGithubBtn = document.getElementById("copyForGithubBtn");
-    const statusBanner = document.getElementById("statusBanner");
-    const downloadContainer = document.getElementById("downloadContainer");
-    const sceneBreakdown = document.getElementById("sceneBreakdown");
-
-    const langSearch = document.getElementById("langSearch");
-    const langSelect = document.getElementById("langSelect");
-    const dubSpeakBtn = document.getElementById("dubSpeakBtn");
-
     const stageBox = document.getElementById("stageBox");
     const canvas = document.getElementById("previewCanvas");
     const ctx = canvas.getContext("2d");
+    const previewPlayBtn = document.getElementById("previewPlayBtn");
+    const stopPlayBtn = document.getElementById("stopPlayBtn");
+    const recordClipBtn = document.getElementById("recordClipBtn");
+    const downloadContainer = document.getElementById("downloadContainer");
+    const scenesList = document.getElementById("scenesList");
+    const videoFile = document.getElementById("videoFile");
+    const muteOriginalVideo = document.getElementById("muteOriginalVideo");
+    const videoInfoLabel = document.getElementById("videoInfoLabel");
+    const uploadedVideo = document.getElementById("uploadedVideo");
+    const subtitleOverlay = document.getElementById("subtitleOverlay");
+    const langSearch = document.getElementById("langSearch");
+    const langSelect = document.getElementById("langSelect");
+    const translateAndDubBtn = document.getElementById("translateAndDubBtn");
+    const translateOnlyBtn = document.getElementById("translateOnlyBtn");
+    const stopDubBtn = document.getElementById("stopDubBtn");
+    const translatedBox = document.getElementById("translatedBox");
+    const statusBanner = document.getElementById("statusBanner");
 
-    let activePalette = TOPIC_TEMPLATES.mars.palette;
+    let activePalette = PALETTES.mars;
     let userPhotos = [];
-    let rafId = null;
     let isPlaying = false;
+    let dubActive = false;
+    let rafId = null;
     let mediaRecorder = null;
     let recordedChunks = [];
 
-    function detectTemplate(rawTopic) {
-      const t = String(rawTopic || "").toLowerCase();
-      if (t.includes("mars")) return { key: "mars", label: rawTopic.trim() || "Mars" };
-      if (t.includes("čiern") || t.includes("ciern") || t.includes("black hole"))
-        return { key: "blackhole", label: rawTopic.trim() || "Black Holes" };
-      if (t.includes("saturn")) return { key: "saturn", label: rawTopic.trim() || "Saturn" };
-      if (t.includes("mesiac") || t.includes("moon"))
-        return { key: "moon", label: rawTopic.trim() || "The Moon" };
-      return { key: "default", label: rawTopic.trim() || "Deep Space" };
-    }
-
-    function generateReliableStory() {
-      const mins = Math.min(10, Math.max(1, parseInt(targetMinutes.value, 10) || 3));
-      targetMinutes.value = mins;
-      const maxSec = mins * 60;
-      const secPerScene = 7;
-      const desiredScenes = Math.min(85, Math.max(4, Math.floor(maxSec / secPerScene)));
-
-      const { key, label } = detectTemplate(topicInput.value);
-      const tpl = TOPIC_TEMPLATES[key];
-      activePalette = tpl.palette;
-
-      const customSubject = label.replace(/video o\s+/i, "").trim();
-      episodeHeader.value =
-        key === "default" && customSubject
-          ? `${customSubject.toUpperCase()}: COSMIC STORY`
-          : tpl.header;
-
-      const lines = [];
-      for (let i = 0; i < desiredScenes; i++) {
-        const base = tpl.facts[i % tpl.facts.length];
-        if (i === 0 && key === "default" && customSubject) {
-          lines.push(`Today we explore the mysteries of ${customSubject} in deep space.`);
-        } else {
-          lines.push(base);
-        }
-      }
-
-      scriptBox.value = lines.join("\n");
-      refreshSceneList();
-      drawPreviewFrame(0, lines[0], 0);
-      statusBanner.textContent = `Vygenerovaný spoľahlivý anglický scenár (${lines.length} scén, cca ${Math.min(600, lines.length * secPerScene)}s).`;
+    function pickPalette(topicText) {
+      const t = topicText.toLowerCase();
+      if (t.includes("čiern") || t.includes("black") || t.includes("hole")) return PALETTES.blackhole;
+      if (t.includes("saturn")) return PALETTES.saturn;
+      if (t.includes("mesiac") || t.includes("moon")) return PALETTES.moon;
+      if (t.includes("galax")) return PALETTES.galaxies;
+      return PALETTES.mars;
     }
 
     function getScenes() {
-      const arr = scriptBox.value
-        .split(/\n+/)
-        .map((s) => s.trim())
-        .filter(Boolean);
-      return arr.length ? arr : ["Mars is a dusty red world waiting to be explored."];
+      return scriptBox.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
     }
 
     function refreshSceneList() {
       const scenes = getScenes();
-      const mins = Math.min(10, Math.max(1, parseInt(targetMinutes.value, 10) || 3));
-      const totalSec = Math.min(600, Math.min(mins * 60, scenes.length * 7));
-      const perScene = (totalSec / scenes.length).toFixed(1);
-
-      sceneStats.textContent = `Scén: ${scenes.length}`;
-      timeStats.textContent = `Dĺžka: ${totalSec}s (strop 600s / 10 min)`;
-
-      sceneBreakdown.innerHTML = scenes
-        .map(
-          (text, idx) => `
-          <div class="scene-item">
-            <strong>Scéna ${idx + 1} (${perScene}s) • Záber bez avatara</strong>
-            ${text}
-          </div>
-        `
-        )
-        .join("");
+      const totalSec = Math.min(600, scenes.length * 6);
+      sceneCountLabel.textContent = `Scén: ${scenes.length}`;
+      durationLabel.textContent = `Dĺžka: ${totalSec}s (max 600s / 10 min)`;
+      scenesList.innerHTML = scenes.length
+        ? scenes.map((line, i) => `<div class="scene-item"><strong>Scéna ${i + 1}:</strong> ${line}</div>`).join("")
+        : `<div class="scene-item">Zatiaľ nie sú žiadne scény.</div>`;
     }
 
-    function fillLangDropdown(query = "", target = null) {
-      const q = query.trim().toLowerCase();
-      const filtered = ALL_LANGUAGES.filter(
-        ([c, n]) => !q || c.toLowerCase().includes(q) || n.toLowerCase().includes(q)
-      );
-      const cur = target || langSelect.value || "cs-CZ";
-      langSelect.innerHTML = "";
-      for (const [code, name] of filtered) {
-        const opt = document.createElement("option");
-        opt.value = code;
-        opt.textContent = `${name} (${code})`;
-        langSelect.appendChild(opt);
-      }
-      if (filtered.some(([c]) => c === cur)) langSelect.value = cur;
-      else if (filtered.length) langSelect.value = filtered[0][0];
+    function generateReliableStory() {
+      const topic = (topicInput.value || "Mars").trim();
+      const mins = Math.max(1, Math.min(10, Number(targetMinutes.value) || 2));
+      const desiredScenes = Math.min(100, Math.max(4, Math.round((mins * 60) / 6)));
+      activePalette = pickPalette(topic);
+
+      const templates = [
+        `Above the silent horizon of ${topic}, thin dust catches the pale sunlight.`,
+        `Vast canyons and ancient riverbeds tell the story of a changing world on ${topic}.`,
+        `Towering volcanoes rise above frozen plains under a cold, thin atmosphere.`,
+        `Automated rovers roll across ${topic}, scanning minerals and layered rock.`,
+        `Sudden dust storms sweep across the surface, turning midday skies amber.`,
+        `Deep beneath the crust of ${topic}, scientists search for clues of past water.`,
+        `Night falls quickly across ${topic}, revealing sharp stars without city light.`,
+        `Future missions aim to turn local ice and soil on ${topic} into vital resources.`
+      ];
+
+      const lines = [];
+      for (let i = 0; i < desiredScenes; i++) lines.push(templates[i % templates.length]);
+      scriptBox.value = lines.join("\n");
+      refreshSceneList();
+      drawPreviewFrame(0, lines[0], 0);
+      statusBanner.textContent = `Vygenerovaných ${lines.length} scén pre tému "${topic}".`;
     }
-
-    langSearch.addEventListener("input", () => fillLangDropdown(langSearch.value));
-
-    document.querySelectorAll(".chip[data-topic]").forEach((btn) => { 
-      btn.addEventListener("click", () => {
-        topicInput.value = btn.dataset.topic;
-        gen erateReliableStory();
-      });
-    });
-
-    document.querySelectorAll(".lang-chip").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        langSearch.value = "";
-        fillLangDropdown("", btn.dataset.lang);
-      });
-    });
-
-    photoFiles.addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []);
-      const imgs = [];
-      for (const f of files) {
-        const img = new Image();
-        img.src = URL.createObjectURL(f);
-        await new Promise((r) => {
-          img.onload = r;
-          img.onerror = r;
-        });
-        if (img.naturalWidth > 0) imgs.push(img);
-      }
-      userPhotos = imgs;
-      statusBanner.textContent = imgs.length
-        ? `Nahraných fotiek: ${imgs.length}`
-        : "Žiadne fotky neboli vybrané.";
-      drawPreviewFrame(0, getScenes()[0], 0);
-    });
 
     function syncFormat() {
       const [w, h] = formatSelect.value.split("x").map(Number);
@@ -610,7 +493,7 @@
 
     function wrapCanvasLines(text, maxW, px) {
       ctx.font = `700 ${px}px system-ui, sans-serif`;
-      const words = text.split(/\s+/);
+      const words = (text || "").split(/\s+/).filter(Boolean);
       const out = [];
       let line = "";
       for (const w of words) {
@@ -625,187 +508,4 @@
       return out;
     }
 
-    function drawPreviewFrame(sec, captionText, idx) {
-      const w = canvas.width;
-      const h = canvas.height;
-      const [c1, c2, c3] = activePalette;
-
-      const grad = ctx.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, c1);
-      grad.addColorStop(0.55, c2);
-      grad.addColorStop(1, c3);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
-      if (userPhotos.length > 0) {
-        const img = userPhotos[idx % userPhotos.length];
-        const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight) * (1.03 + (sec % 5) * 0.01);
-        const dw = img.naturalWidth * scale;
-        const dh = img.naturalHeight * scale;
-        ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-        ctx.fillStyle = "rgba(3, 6, 17, 0.45)";
-        ctx.fillRect(0, 0, w, h);
-      } else {
-        const px = w * 0.5;
-        const py = h * 0.42;
-        const pr = Math.min(w, h) * 0.22;
-        const planetGrad = ctx.createRadialGradient(px - pr * 0.3, py - pr * 0.3, pr * 0.1, px, py, pr);
-        planetGrad.addColorStop(0, "#fdba74");
-        planetGrad.addColorStop(0.55, c3);
-        planetGrad.addColorStop(1, "#090d16");
-        ctx.fillStyle = planetGrad;
-        ctx.beginPath();
-        ctx.arc(px, py, pr, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      const header = episodeHeader.value.trim();
-      if (header) {
-        const hPx = Math.round(Math.min(w, h) * 0.036);
-        ctx.font = `700 ${hPx}px system-ui, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#ffffff";
-        ctx.fillText(header, w / 2, h * 0.11, w * 0.88);
-      }
-
-      const capPx = Math.round(Math.min(w, h) * 0.045);
-      const lh = capPx * 1.3;
-      const lines = wrapCanvasLines(captionText, w * 0.84, capPx);
-      const startY = h * 0.77 - ((lines.length - 1) * lh) / 2;
-
-      ctx.font = `700 ${capPx}px system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      lines.forEach((line, i) => {
-        const y = startY + i * lh;
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
-        ctx.strokeText(line, w / 2, y);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillText(line, w / 2, y);
-      });
-    }
-
-    function speakLine(text, langCode) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = langCode;
-      const voices = window.speechSynthesis.getVoices();
-      const prefix = langCode.split("-")[0].toLowerCase();
-      const match =
-        voices.find((v) => v.lang.toLowerCase() === langCode.toLowerCase()) ||
-        voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
-      if (match) utter.voice = match;
-      window.speechSynthesis.speak(utter);
-    }
-
-    function stopPlayback() {
-      isPlaying = false;
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = null;
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
-      stopPlayBtn.disabled = true;
-    }
-
-    function runSession({ record, langCode, maxScenesOverride = null }) {
-      stopPlayback();
-      syncFormat();
-      const allScenes = getScenes();
-      const scenes = maxScenesOverride ? allScenes.slice(0, maxScenesOverride) : allScenes;
-      const perScene = 6;
-      const totalSec = Math.min(600, scenes.length * perScene);
-
-      isPlaying = true;
-      stopPlayBtn.disabled = false;
-      downloadContainer.innerHTML = "";
-
-      if (record) {
-        if (!canvas.captureStream || typeof MediaRecorder === "undefined") {
-          statusBanner.textContent = "Tento mobilný prehliadač nepodporuje priame ukladanie z plátna. Použi tlačidlo pre GitHub Actions.";
-          stopPlayback();
-          return;
-        }
-        recordedChunks = [];
-        const stream = canvas.captureStream(20);
-        const mime = ["video/webm;codecs=vp8", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m)) || "";
-        mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
-        };
-        mediaRecorder.onstop = () => {
-          const blob = new Blob(recordedChunks, { type: mime || "video/webm" });
-          const url = URL.createObjectURL(blob);
-          downloadContainer.innerHTML = `<a class="dl-link" href="${url}" download="mars-clip-${langCode}.webm">Stiahnuť uložený klip (.webm)</a>`;
-          statusBanner.textContent = "Klip je uložený a pripravený na stiahnutie.";
-        };
-        mediaRecorder.start();
-        statusBanner.textContent = `Ukladám ukážkový klip (${scenes.length} scén)... Nechaj obrazovku zapnutú.`;
-      } else {
-        statusBanner.textContent = `Prehrávam náhľad (${langCode})...`;
-      }
-
-      let lastIdx = -1;
-      const t0 = performance.now();
-
-      function tick(now) {
-        if (!isPlaying) return;
-        const elapsed = (now - t0) / 1000;
-        if (elapsed >= totalSec) {
-          stopPlayback();
-          if (!record) statusBanner.textContent = "Prehrávanie dokončené.";
-          return;
-        }
-        const idx = Math.min(scenes.length - 1, Math.floor(elapsed / perScene));
-        if (idx !== lastIdx) {
-          lastIdx = idx;
-          speakLine(scenes[idx], langCode);
-        }
-        drawPreviewFrame(elapsed, scenes[idx], idx);
-        rafId = requestAnimationFrame(tick);
-      }
-
-      rafId = requestAnimationFrame(tick);
-    }
-
-    buildStoryBtn.addEventListener("click", generateReliableStory);
-    previewPlayBtn.addEventListener("click", () => runSession({ record: false, langCode: "en-US" }));
-    recordClipBtn.addEventListener("click", () =>
-      runSession({ record: true, langCode: "en-US", maxScenesOverride: 4 })
-    );
-    stopPlayBtn.addEventListener("click", () => {
-      stopPlayback();
-      statusBanner.textContent = "Zastavené.";
-    });
-
-    dubSpeakBtn.addEventListener("click", () => {
-      const code = langSelect.value;
-      const firstLine = getScenes()[0];
-      speakLine(firstLine, code);
-      statusBanner.textContent = `Prehrávam dabing vo vybranom jazyku (${code}).`;
-    });
-
-    copyForGithubBtn.addEventListener("click", async () => {
-      const payload = `TITLE: ${episodeHeader.value}\nLANGUAGE: ${langSelect.value}\nSCRIPT:\n${scriptBox.value}`;
-      try {
-        await navigator.clipboard.writeText(payload);
-        statusBanner.textContent = "Scenár je skopírovaný! Vlož ho v mobile do GitHub → Actions → Run workflow pre MP4 render.";
-      } catch {
-        statusBanner.textContent = "Označ text v poli Scenár a skopíruj ho do GitHub Actions.";
-      }
-    });
-
-    scriptBox.addEventListener("input", refreshSceneList);
-    targetMinutes.addEventListener("change", generateReliableStory);
-    formatSelect.addEventListener("change", () => {
-      syncFormat();
-      drawPreviewFrame(0, getScenes()[0], 0);
-    });
-
-    fillLangDropdown("", "cs-CZ");
-    syncFormat();
-    generateReliableStory();
-  </script>
-</body>
-</html>
-
+    function drawPreviewFrame(sec, ca
