@@ -568,7 +568,244 @@
 
     langSearch.addEventListener("input", () => fillLangDropdown(langSearch.value));
 
-    document.querySelectorAll(".chip[data-topic]").forEach((btn) => {
+    document.querySelectorAll(".chip[data-topic]").forEach((btn) => { 
       btn.addEventListener("click", () => {
         topicInput.value = btn.dataset.topic;
-        gen
+        gen erateReliableStory();
+      });
+    });
+
+    document.querySelectorAll(".lang-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        langSearch.value = "";
+        fillLangDropdown("", btn.dataset.lang);
+      });
+    });
+
+    photoFiles.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      const imgs = [];
+      for (const f of files) {
+        const img = new Image();
+        img.src = URL.createObjectURL(f);
+        await new Promise((r) => {
+          img.onload = r;
+          img.onerror = r;
+        });
+        if (img.naturalWidth > 0) imgs.push(img);
+      }
+      userPhotos = imgs;
+      statusBanner.textContent = imgs.length
+        ? `Nahraných fotiek: ${imgs.length}`
+        : "Žiadne fotky neboli vybrané.";
+      drawPreviewFrame(0, getScenes()[0], 0);
+    });
+
+    function syncFormat() {
+      const [w, h] = formatSelect.value.split("x").map(Number);
+      canvas.width = w;
+      canvas.height = h;
+      stageBox.classList.toggle("vertical", h > w);
+    }
+
+    function wrapCanvasLines(text, maxW, px) {
+      ctx.font = `700 ${px}px system-ui, sans-serif`;
+      const words = text.split(/\s+/);
+      const out = [];
+      let line = "";
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width <= maxW) line = test;
+        else {
+          if (line) out.push(line);
+          line = w;
+        }
+      }
+      if (line) out.push(line);
+      return out;
+    }
+
+    function drawPreviewFrame(sec, captionText, idx) {
+      const w = canvas.width;
+      const h = canvas.height;
+      const [c1, c2, c3] = activePalette;
+
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, c1);
+      grad.addColorStop(0.55, c2);
+      grad.addColorStop(1, c3);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      if (userPhotos.length > 0) {
+        const img = userPhotos[idx % userPhotos.length];
+        const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight) * (1.03 + (sec % 5) * 0.01);
+        const dw = img.naturalWidth * scale;
+        const dh = img.naturalHeight * scale;
+        ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        ctx.fillStyle = "rgba(3, 6, 17, 0.45)";
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        const px = w * 0.5;
+        const py = h * 0.42;
+        const pr = Math.min(w, h) * 0.22;
+        const planetGrad = ctx.createRadialGradient(px - pr * 0.3, py - pr * 0.3, pr * 0.1, px, py, pr);
+        planetGrad.addColorStop(0, "#fdba74");
+        planetGrad.addColorStop(0.55, c3);
+        planetGrad.addColorStop(1, "#090d16");
+        ctx.fillStyle = planetGrad;
+        ctx.beginPath();
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const header = episodeHeader.value.trim();
+      if (header) {
+        const hPx = Math.round(Math.min(w, h) * 0.036);
+        ctx.font = `700 ${hPx}px system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(header, w / 2, h * 0.11, w * 0.88);
+      }
+
+      const capPx = Math.round(Math.min(w, h) * 0.045);
+      const lh = capPx * 1.3;
+      const lines = wrapCanvasLines(captionText, w * 0.84, capPx);
+      const startY = h * 0.77 - ((lines.length - 1) * lh) / 2;
+
+      ctx.font = `700 ${capPx}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      lines.forEach((line, i) => {
+        const y = startY + i * lh;
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
+        ctx.strokeText(line, w / 2, y);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(line, w / 2, y);
+      });
+    }
+
+    function speakLine(text, langCode) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = langCode;
+      const voices = window.speechSynthesis.getVoices();
+      const prefix = langCode.split("-")[0].toLowerCase();
+      const match =
+        voices.find((v) => v.lang.toLowerCase() === langCode.toLowerCase()) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
+      if (match) utter.voice = match;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      stopPlayBtn.disabled = true;
+    }
+
+    function runSession({ record, langCode, maxScenesOverride = null }) {
+      stopPlayback();
+      syncFormat();
+      const allScenes = getScenes();
+      const scenes = maxScenesOverride ? allScenes.slice(0, maxScenesOverride) : allScenes;
+      const perScene = 6;
+      const totalSec = Math.min(600, scenes.length * perScene);
+
+      isPlaying = true;
+      stopPlayBtn.disabled = false;
+      downloadContainer.innerHTML = "";
+
+      if (record) {
+        if (!canvas.captureStream || typeof MediaRecorder === "undefined") {
+          statusBanner.textContent = "Tento mobilný prehliadač nepodporuje priame ukladanie z plátna. Použi tlačidlo pre GitHub Actions.";
+          stopPlayback();
+          return;
+        }
+        recordedChunks = [];
+        const stream = canvas.captureStream(20);
+        const mime = ["video/webm;codecs=vp8", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m)) || "";
+        mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: mime || "video/webm" });
+          const url = URL.createObjectURL(blob);
+          downloadContainer.innerHTML = `<a class="dl-link" href="${url}" download="mars-clip-${langCode}.webm">Stiahnuť uložený klip (.webm)</a>`;
+          statusBanner.textContent = "Klip je uložený a pripravený na stiahnutie.";
+        };
+        mediaRecorder.start();
+        statusBanner.textContent = `Ukladám ukážkový klip (${scenes.length} scén)... Nechaj obrazovku zapnutú.`;
+      } else {
+        statusBanner.textContent = `Prehrávam náhľad (${langCode})...`;
+      }
+
+      let lastIdx = -1;
+      const t0 = performance.now();
+
+      function tick(now) {
+        if (!isPlaying) return;
+        const elapsed = (now - t0) / 1000;
+        if (elapsed >= totalSec) {
+          stopPlayback();
+          if (!record) statusBanner.textContent = "Prehrávanie dokončené.";
+          return;
+        }
+        const idx = Math.min(scenes.length - 1, Math.floor(elapsed / perScene));
+        if (idx !== lastIdx) {
+          lastIdx = idx;
+          speakLine(scenes[idx], langCode);
+        }
+        drawPreviewFrame(elapsed, scenes[idx], idx);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    buildStoryBtn.addEventListener("click", generateReliableStory);
+    previewPlayBtn.addEventListener("click", () => runSession({ record: false, langCode: "en-US" }));
+    recordClipBtn.addEventListener("click", () =>
+      runSession({ record: true, langCode: "en-US", maxScenesOverride: 4 })
+    );
+    stopPlayBtn.addEventListener("click", () => {
+      stopPlayback();
+      statusBanner.textContent = "Zastavené.";
+    });
+
+    dubSpeakBtn.addEventListener("click", () => {
+      const code = langSelect.value;
+      const firstLine = getScenes()[0];
+      speakLine(firstLine, code);
+      statusBanner.textContent = `Prehrávam dabing vo vybranom jazyku (${code}).`;
+    });
+
+    copyForGithubBtn.addEventListener("click", async () => {
+      const payload = `TITLE: ${episodeHeader.value}\nLANGUAGE: ${langSelect.value}\nSCRIPT:\n${scriptBox.value}`;
+      try {
+        await navigator.clipboard.writeText(payload);
+        statusBanner.textContent = "Scenár je skopírovaný! Vlož ho v mobile do GitHub → Actions → Run workflow pre MP4 render.";
+      } catch {
+        statusBanner.textContent = "Označ text v poli Scenár a skopíruj ho do GitHub Actions.";
+      }
+    });
+
+    scriptBox.addEventListener("input", refreshSceneList);
+    targetMinutes.addEventListener("change", generateReliableStory);
+    formatSelect.addEventListener("change", () => {
+      syncFormat();
+      drawPreviewFrame(0, getScenes()[0], 0);
+    });
+
+    fillLangDropdown("", "cs-CZ");
+    syncFormat();
+    generateReliableStory();
+  </script>
+</body>
+</html>
+
