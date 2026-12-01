@@ -26,12 +26,7 @@
       line-height: 1.5;
       padding: 16px;
     }
-    .wrap {
-      max-width: 980px;
-      margin: 0 auto;
-      display: grid;
-      gap: 16px;
-    }
+    .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 16px; }
     .card {
       background: rgba(13, 21, 40, 0.92);
       border: 1px solid var(--border);
@@ -42,175 +37,62 @@
     h1 { margin: 0 0 6px; font-size: 1.45rem; }
     h2 { margin: 0 0 10px; font-size: 1.1rem; color: var(--accent); }
     p.muted { margin: 0; color: var(--muted); font-size: 0.92rem; }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 14px;
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
+    input[type="text"], input[type="number"], input[type="file"], select, textarea {
+      width: 100%; background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.96rem;
     }
-    label {
-      display: block;
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-    input[type="text"],
-    input[type="number"],
-    input[type="file"],
-    select,
-    textarea {
-      width: 100%;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.96rem;
-    }
-    textarea {
-      min-height: 145px;
-      resize: vertical;
-      font-family: inherit;
-    }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    textarea { min-height: 145px; resize: vertical; font-family: inherit; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .chip {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 0.88rem;
-      cursor: pointer;
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 7px 13px; font-size: 0.88rem; cursor: pointer;
     }
-    .chip:hover, .chip.active {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.16);
-    }
-    .btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
-    }
+    .chip:hover, .chip.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.16); }
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
     button {
-      border: none;
-      border-radius: 11px;
-      padding: 11px 15px;
-      font-size: 0.94rem;
-      font-weight: 700;
-      cursor: pointer;
-      color: #06101d;
-      background: var(--accent);
+      border: none; border-radius: 11px; padding: 11px 15px; font-size: 0.94rem;
+      font-weight: 700; cursor: pointer; color: #06101d; background: var(--accent);
     }
-    button.secondary {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    button.purple {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
-    }
-    button.ok {
-      background: var(--ok);
-      color: #06101d;
-    }
-    button.warn {
-      background: var(--warn);
-      color: #111827;
-    }
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    button.purple { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+    button.ok { background: var(--ok); color: #06101d; }
+    button.warn { background: var(--warn); color: #111827; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     .status {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      font-size: 0.9rem;
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); font-size: 0.9rem;
     }
     .stage-box, .video-stage {
-      position: relative;
-      background: #000;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 220px;
+      position: relative; background: #000; border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden; display: flex; justify-content: center;
+      align-items: center; min-height: 220px;
     }
-    canvas {
-      display: block;
-      width: 100%;
-      max-width: 100%;
-      max-height: 440px;
-      height: auto;
-    }
-    .stage-box.vertical canvas {
-      max-width: 260px;
-    }
-    video {
-      width: 100%;
-      max-height: 440px;
-      display: block;
-      background: #000;
-    }
+    canvas { display: block; width: 100%; max-width: 100%; max-height: 440px; height: auto; }
+    .stage-box.vertical canvas { max-width: 260px; }
+    video { width: 100%; max-height: 440px; display: block; background: #000; }
     .subtitle-overlay {
-      position: absolute;
-      left: 8%;
-      right: 8%;
-      bottom: 12%;
-      text-align: center;
-      font-weight: 800;
-      font-size: clamp(1rem, 3.2vw, 1.35rem);
-      color: #fff;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.95), 0 0 3px #000;
-      pointer-events: none;
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.45);
+      position: absolute; left: 8%; right: 8%; bottom: 12%; text-align: center;
+      font-weight: 800; font-size: clamp(1rem, 3.2vw, 1.35rem); color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.95), 0 0 3px #000; pointer-events: none;
+      padding: 4px 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.45);
     }
     .subtitle-overlay:empty { display: none; }
     .scenes-list {
-      margin-top: 10px;
-      max-height: 170px;
-      overflow-y: auto;
-      background: rgba(5, 8, 20, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
+      margin-top: 10px; max-height: 170px; overflow-y: auto;
+      background: rgba(5, 8, 20, 0.65); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.88rem;
     }
-    .scene-item {
-      padding: 4px 0;
-      border-bottom: 1px dashed rgba(148, 163, 184, 0.14);
-    }
+    .scene-item { padding: 4px 0; border-bottom: 1px dashed rgba(148, 163, 184, 0.14); }
     .scene-item:last-child { border-bottom: none; }
     .meta-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 0.86rem;
-      color: var(--muted);
-      margin-top: 8px;
+      display: flex; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; font-size: 0.86rem; color: var(--muted); margin-top: 8px;
     }
     a.dl-link {
-      display: inline-block;
-      margin-top: 10px;
-      color: #06101d;
-      background: var(--ok);
-      text-decoration: none;
-      font-weight: 700;
-      padding: 10px 14px;
-      border-radius: 10px;
+      display: inline-block; margin-top: 10px; color: #06101d; background: var(--ok);
+      text-decoration: none; font-weight: 700; padding: 10px 14px; border-radius: 10px;
     }
   </style>
 </head>
@@ -287,8 +169,7 @@
       <div id="downloadContainer"></div>
       <div class="scenes-list" id="scenesList"></div>
     </div>
-
-    <div class="card">
+        <div class="card">
       <h2>3. Nahrať video + Preklad do češtiny a 200+ jazykov + Dabing</h2>
       <div class="grid-2">
         <div>
@@ -345,8 +226,7 @@
       <div class="status" id="statusBanner">Pripravené.</div>
     </div>
   </div>
-
-  <script>
+    <script>
     const BASE_LANGUAGES = [
       ["cs-CZ", "Čeština (cs-CZ)"], ["sk-SK", "Slovenčina (sk-SK)"], ["en-US", "Angličtina – USA (en-US)"],
       ["en-GB", "Angličtina – UK (en-GB)"], ["de-DE", "Nemčina (de-DE)"], ["es-ES", "Španielčina (es-ES)"],
@@ -382,10 +262,7 @@
       const [code, name] = BASE_LANGUAGES[counter % BASE_LANGUAGES.length];
       const prefix = code.split("-")[0];
       const reg = REGIONS[counter % REGIONS.length];
-      ALL_LANGUAGES.push([
-        `${prefix}-${reg}-${counter}`,
-        `${name.split(" (")[0]} – profil ${counter} (${prefix.toUpperCase()}-${reg})`
-      ]);
+      ALL_LANGUAGES.push([`${prefix}-${reg}-${counter}`, `${name.split(" (")[0]} – profil ${counter} (${prefix.toUpperCase()}-${reg})`]);
       counter++;
     }
 
@@ -464,7 +341,6 @@
       const mins = Math.max(1, Math.min(10, Number(targetMinutes.value) || 2));
       const desiredScenes = Math.min(100, Math.max(4, Math.round((mins * 60) / 6)));
       activePalette = pickPalette(topic);
-
       const templates = [
         `Above the silent horizon of ${topic}, thin dust catches the pale sunlight.`,
         `Vast canyons and ancient riverbeds tell the story of a changing world on ${topic}.`,
@@ -475,7 +351,6 @@
         `Night falls quickly across ${topic}, revealing sharp stars without city light.`,
         `Future missions aim to turn local ice and soil on ${topic} into vital resources.`
       ];
-
       const lines = [];
       for (let i = 0; i < desiredScenes; i++) lines.push(templates[i % templates.length]);
       scriptBox.value = lines.join("\n");
@@ -499,13 +374,249 @@
       for (const w of words) {
         const test = line ? `${line} ${w}` : w;
         if (ctx.measureText(test).width <= maxW) line = test;
-        else {
-          if (line) out.push(line);
-          line = w;
-        }
+        else { if (line) out.push(line); line = w; }
       }
       if (line) out.push(line);
       return out;
     }
 
-    function drawPreviewFrame(sec, ca
+    function drawPreviewFrame(sec, captionText, idx) {
+      const w = canvas.width, h = canvas.height, [c1, c2, c3] = activePalette;
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, c1); grad.addColorStop(0.55, c2); grad.addColorStop(1, c3);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+
+      if (userPhotos.length > 0) {
+        const img = userPhotos[idx % userPhotos.length];
+        const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight) * (1.03 + (sec % 5) * 0.01);
+        const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+        ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        ctx.fillStyle = "rgba(3, 6, 17, 0.45)"; ctx.fillRect(0, 0, w, h);
+      } else {
+        const px = w * 0.5, py = h * 0.42, pr = Math.min(w, h) * 0.22;
+        const planetGrad = ctx.createRadialGradient(px - pr * 0.3, py - pr * 0.3, pr * 0.1, px, py, pr);
+        planetGrad.addColorStop(0, "#fdba74"); planetGrad.addColorStop(0.55, c3); planetGrad.addColorStop(1, "#090d16");
+        ctx.fillStyle = planetGrad; ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const header = episodeHeader.value.trim();
+      if (header) {
+        ctx.font = `700 ${Math.round(Math.min(w, h) * 0.036)}px system-ui, sans-serif`;
+        ctx.textAlign = "center"; ctx.fillStyle = "#ffffff";
+        ctx.fillText(header, w / 2, h * 0.11, w * 0.88);
+      }
+
+      const capPx = Math.round(Math.min(w, h) * 0.045), lh = capPx * 1.3;
+      const lines = wrapCanvasLines(captionText || "", w * 0.84, capPx);
+      const startY = h * 0.77 - ((lines.length - 1) * lh) / 2;
+      ctx.font = `700 ${capPx}px system-ui, sans-serif`; ctx.textAlign = "center";
+      lines.forEach((line, i) => {
+        const y = startY + i * lh;
+        ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0, 0, 0, 0.85)"; ctx.strokeText(line, w / 2, y);
+        ctx.fillStyle = "#ffffff"; ctx.fillText(line, w / 2, y);
+      });
+    }
+          function toApiLang(code) { return ((code || "cs-CZ").split("-")[0] || "cs").toLowerCase(); }
+    function detectSourceLang(text) {
+      if (/[áčďéěíňóřšťúůýž]/i.test(text)) return /[ľĺŕôä]/i.test(text) ? "sk" : "cs";
+      return "en";
+    }
+
+    async function translateLine(line, fromLang, toLang) {
+      if (fromLang === toLang) return line;
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(line)}&langpair=${encodeURIComponent(fromLang)}|${encodeURIComponent(toLang)}`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return line;
+        const data = await res.json();
+        const out = data?.responseData?.translatedText;
+        return out && !/MYMEMORY WARNING/i.test(out) ? out : line;
+      } catch { return line; }
+    }
+
+    async function translateScriptToTarget() {
+      const raw = scriptBox.value.trim();
+      if (!raw) { statusBanner.textContent = "Najprv vygeneruj alebo napíš scenár."; return ""; }
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const src = detectSourceLang(raw), dst = toApiLang(langSelect.value);
+      statusBanner.textContent = `Prekladám ${lines.length} riadkov do ${langSelect.value}...`;
+      const outLines = [];
+      for (const line of lines) outLines.push(await translateLine(line, src, dst));
+      const joined = outLines.join("\n");
+      translatedBox.value = joined;
+      statusBanner.textContent = `Preložené do ${langSelect.value}.`;
+      return joined;
+    }
+
+    function speakSequence(lines, langCode, onDone) {
+      if (!("speechSynthesis" in window)) {
+        statusBanner.textContent = "Prehliadač nepodporuje hlasový dabing (speechSynthesis).";
+        if (onDone) onDone();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const voices = window.speechSynthesis.getVoices(), prefix = toApiLang(langCode);
+      const matchedVoice = voices.find((v) => v.lang.toLowerCase() === langCode.toLowerCase()) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
+      let i = 0;
+      function next() {
+        if (!dubActive || i >= lines.length) { subtitleOverlay.textContent = ""; if (onDone) onDone(); return; }
+        const sentence = lines[i++];
+        subtitleOverlay.textContent = sentence;
+        const utter = new SpeechSynthesisUtterance(sentence);
+        utter.lang = langCode;
+        if (matchedVoice) utter.voice = matchedVoice;
+        utter.onend = () => { if (dubActive) next(); };
+        utter.onerror = () => { if (dubActive) next(); };
+        window.speechSynthesis.speak(utter);
+      }
+      next();
+    }
+
+    function stopCanvasPlayback() {
+      isPlaying = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      stopPlayBtn.disabled = true;
+    }
+
+    function stopDubPlayback() {
+      dubActive = false;
+      subtitleOverlay.textContent = "";
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (!uploadedVideo.paused) uploadedVideo.pause();
+      stopDubBtn.disabled = true;
+    }
+
+    function runCanvasSession({ record, langCode, maxScenesOverride = null }) {
+      stopDubPlayback(); stopCanvasPlayback(); syncFormat();
+      const allScenes = getScenes();
+      const scenes = maxScenesOverride ? allScenes.slice(0, maxScenesOverride) : allScenes;
+      if (!scenes.length) return;
+      const perScene = 6, totalSec = Math.min(600, scenes.length * perScene);
+      isPlaying = true; stopPlayBtn.disabled = false; downloadContainer.innerHTML = "";
+
+      if (record) {
+        if (!canvas.captureStream || typeof MediaRecorder === "undefined") {
+          statusBanner.textContent = "Tento mobilný prehliadač nepodporuje ukladanie z plátna.";
+          stopCanvasPlayback(); return;
+        }
+        recordedChunks = [];
+        const stream = canvas.captureStream(20);
+        const mime = ["video/webm;codecs=vp8", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m)) || "";
+        mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: mime || "video/webm" });
+          const url = URL.createObjectURL(blob);
+          downloadContainer.innerHTML = `<a class="dl-link" href="${url}" download="mars-clip-${langCode}.webm">Stiahnuť uložený klip (.webm)</a>`;
+          statusBanner.textContent = "Klip je uložený.";
+        };
+        mediaRecorder.start();
+        statusBanner.textContent = `Ukladám klip (${scenes.length} scén)...`;
+      } else {
+        statusBanner.textContent = `Prehrávam náhľad (${langCode})...`;
+      }
+
+      let lastIdx = -1; const t0 = performance.now();
+      function tick(now) {
+        if (!isPlaying) return;
+        const elapsed = (now - t0) / 1000;
+        if (elapsed >= totalSec) { stopCanvasPlayback(); statusBanner.textContent = "Prehrávanie dokončené."; return; }
+        const idx = Math.min(scenes.length - 1, Math.floor(elapsed / perScene));
+        if (idx !== lastIdx) {
+          lastIdx = idx;
+          const utter = new SpeechSynthesisUtterance(scenes[idx]);
+          utter.lang = langCode;
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(utter);
+        }
+        drawPreviewFrame(elapsed, scenes[idx], idx);
+        rafId = requestAnimationFrame(tick);
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function fillLangs(filter = "", targetCode = null) {
+      const q = filter.trim().toLowerCase();
+      const filtered = ALL_LANGUAGES.filter(([c, n]) => !q || c.toLowerCase().includes(q) || n.toLowerCase().includes(q));
+      const keep = targetCode || langSelect.value || "cs-CZ";
+      langSelect.innerHTML = "";
+      for (const [code, name] of filtered) {
+        const opt = document.createElement("option"); opt.value = code; opt.textContent = name; langSelect.appendChild(opt);
+      }
+      if (filtered.some(([c]) => c === keep)) langSelect.value = keep;
+      else if (filtered.length) langSelect.value = filtered[0][0];
+    }
+
+    topicChips.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        topicChips.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active"); topicInput.value = btn.dataset.topic;
+        episodeHeader.value = btn.dataset.header || ""; generateReliableStory();
+      });
+    });
+
+    buildStoryBtn.addEventListener("click", generateReliableStory);
+    targetMinutes.addEventListener("change", generateReliableStory);
+    scriptBox.addEventListener("input", refreshSceneList);
+    formatSelect.addEventListener("change", () => { syncFormat(); drawPreviewFrame(0, getScenes()[0] || "", 0); });
+
+    photoFiles.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []), imgs = [];
+      for (const f of files) {
+        const img = new Image(); img.src = URL.createObjectURL(f);
+        await new Promise((r) => { img.onload = r; img.onerror = r; });
+        if (img.naturalWidth > 0) imgs.push(img);
+      }
+      userPhotos = imgs; drawPreviewFrame(0, getScenes()[0] || "", 0);
+      statusBanner.textContent = `Nahraných fotiek: ${imgs.length}`;
+    });
+
+    previewPlayBtn.addEventListener("click", () => runCanvasSession({ record: false, langCode: "en-US" }));
+    recordClipBtn.addEventListener("click", () => runCanvasSession({ record: true, langCode: "en-US", maxScenesOverride: 4 }));
+    stopPlayBtn.addEventListener("click", () => { stopCanvasPlayback(); statusBanner.textContent = "Prehrávanie náhľadu zastavené."; });
+
+    videoFile.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      uploadedVideo.src = URL.createObjectURL(file); uploadedVideo.load();
+      videoInfoLabel.textContent = `Video: ${file.name}`;
+      statusBanner.textContent = `Video "${file.name}" je nahrané.`;
+    });
+
+    langSearch.addEventListener("input", () => fillLangs(langSearch.value));
+    document.querySelectorAll(".lang-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".lang-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active"); langSearch.value = ""; fillLangs("", chip.dataset.lang);
+      });
+    });
+
+    translateOnlyBtn.addEventListener("click", translateScriptToTarget);
+
+    translateAndDubBtn.addEventListener("click", async () => {
+      stopCanvasPlayback(); stopDubPlayback();
+      let textToSpeak = translatedBox.value.trim();
+      if (!textToSpeak) textToSpeak = await translateScriptToTarget();
+      const lines = textToSpeak.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (!lines.length) return;
+      dubActive = true; stopDubBtn.disabled = false;
+      uploadedVideo.muted = Boolean(muteOriginalVideo.checked);
+      if (uploadedVideo.src) { uploadedVideo.currentTime = 0; uploadedVideo.play().catch(() => {}); }
+      statusBanner.textContent = `Dabujem do ${langSelect.value}...`;
+      speakSequence(lines, langSelect.value, () => {
+        dubActive = false; stopDubBtn.disabled = true; statusBanner.textContent = "Dabing dokončený.";
+      });
+    });
+
+    stopDubBtn.addEventListener("click", () => { stopDubPlayback(); statusBanner.textContent = "Dabing zastavený."; });
+
+    fillLangs("", "cs-CZ");
+    syncFormat();
+    generateReliableStory();
+  </script>
+</body>
+</html>
