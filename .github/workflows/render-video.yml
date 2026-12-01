@@ -49,14 +49,22 @@ jobs:
           curl -fsSL "https://images-api.nasa.gov/search?q=${TOPIC_ENC}&media_type=image" -o work/nasa_img.json || echo '{"collection":{"items":[]}}' > work/nasa_img.json
 
           mapfile -t VID_URLS < <(
-            jq -r '.collection.items[].href // empty' work/nasa_vid.json | head -n 10 | while read -r HREF; do
-              curl -fsSL "$HREF" 2>/dev/null | jq -r '.[] | select(endswith(".mp4"))' 2>/dev/null | head -n 1
+            jq -r '.collection.items[].href // empty' work/nasa_vid.json | head -n 8 | while read -r HREF; do
+              curl -fsSL --max-time 15 "$HREF" 2>/dev/null | jq -r '.[] | select(endswith(".mp4"))' 2>/dev/null | head -n 1
             done
           )
 
           mapfile -t IMG_URLS < <(
-            jq -r '.collection.items[].links[]? | select(.render=="preview") | .href // empty' work/nasa_img.json | head -n 12
+            {
+              jq -r '.collection.items[].links[]? | select(.rel=="preview" or .render=="preview") | .href // empty' work/nasa_img.json
+              jq -r '.collection.items[].href // empty' work/nasa_img.json | head -n 10 | while read -r IHREF; do
+                curl -fsSL --max-time 15 "$IHREF" 2>/dev/null | jq -r '.[] | select(test("\\.(jpg|jpeg|png)$"; "i"))' 2>/dev/null | head -n 1
+              done
+            } | awk '!seen[$0]++' | head -n 15
           )
+
+          echo "NASA VID COUNT: ${#VID_URLS[@]}"
+          echo "NASA IMG COUNT: ${#IMG_URLS[@]}"
 
           printf "%s\n" "${{ inputs.script_text }}" | tr '.' '\n' | sed '/^[[:space:]]*$/d' > work/lines.txt
           IDX=0
@@ -96,29 +104,42 @@ jobs:
             if [ "${#VID_URLS[@]}" -gt 0 ]; then
               V_URL="${VID_URLS[$(( (IDX - 1) % ${#VID_URLS[@]} ))]}"
               RAW_V="footage/raw_${IDX}.mp4"
+              echo "Clip ${IDX}: trying video $V_URL"
               if curl -fsSL --max-time 25 "$V_URL" -o "$RAW_V" && [ -s "$RAW_V" ]; then
                 if ffmpeg -y -stream_loop -1 -i "$RAW_V" -t "$DUR" -i "$MIX" \
                   -vf "scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=24" \
                   -c:v libx264 -preset veryfast -crf 23 -pix_fmt yuv420p -c:a aac -b:a 128k -map 0:v:0 -map 1:a:0 -shortest "$CLIP" >/dev/null 2>&1; then
                   GOT_REAL_MEDIA=1
+                  echo "Clip ${IDX}: OK (video)"
+                else
+                  echo "Clip ${IDX}: ffmpeg video failed"
                 fi
+              else
+                echo "Clip ${IDX}: video download failed"
               fi
             fi
 
             if [ "$GOT_REAL_MEDIA" -eq 0 ] && [ "${#IMG_URLS[@]}" -gt 0 ]; then
               I_URL="${IMG_URLS[$(( (IDX - 1) % ${#IMG_URLS[@]} ))]}"
               RAW_I="footage/raw_${IDX}.jpg"
+              echo "Clip ${IDX}: trying image $I_URL"
               if curl -fsSL --max-time 20 "$I_URL" -o "$RAW_I" && [ -s "$RAW_I" ]; then
                 FRAMES=$(awk "BEGIN { printf \"%d\", ($DUR * 24) + 1 }")
                 if ffmpeg -y -loop 1 -i "$RAW_I" -i "$MIX" \
-                  -vf "scale=1600:-1,zoompan=z='min(zoom+0.0012,1.25)':d=${FRAMES}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=${W}x${H}:fps=24" \
+                  -vf "scale=1200:-1:force_original_aspect_ratio=decrease,pad=1200:1200:(ow-iw)/2:(oh-ih)/2,zoompan=z='min(zoom+0.001,1.2)':d=${FRAMES}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=${W}x${H}:fps=24" \
                   -t "$DUR" -c:v libx264 -preset veryfast -crf 23 -pix_fmt yuv420p -c:a aac -b:a 128k -map 0:v:0 -map 1:a:0 -shortest "$CLIP" >/dev/null 2>&1; then
                   GOT_REAL_MEDIA=1
+                  echo "Clip ${IDX}: OK (image)"
+                else
+                  echo "Clip ${IDX}: ffmpeg image failed"
                 fi
+              else
+                echo "Clip ${IDX}: image download failed"
               fi
             fi
 
             if [ "$GOT_REAL_MEDIA" -eq 0 ]; then
+              echo "Clip ${IDX}: fallback color background"
               BG_R=$((35 + (IDX * 37) % 130))
               BG_G=$((20 + (IDX * 21) % 65))
               BG_B=$((35 + (IDX * 41) % 105))
