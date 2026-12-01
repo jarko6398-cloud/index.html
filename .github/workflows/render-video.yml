@@ -4,15 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       topic:
-        description: "Téma videa (napr. Mars, Saturn, Black hole, Moon, Space)"
+        description: "Tema videa (napr. Mars, Saturn, Moon, Space)"
         required: true
         default: "Mars"
       script_text:
-        description: "Scenár — každá veta oddelená bodkou je ďalší záber"
+        description: "Scenar - kazda veta oddelena bodkou je dalsi zaber"
         required: true
-        default: "Red dust stretches across the quiet valleys of Mars under a pale sky. Olympus Mons rises higher than any volcano on Earth. Ancient river channels hint at liquid water flowing billions of years ago. Robotic rovers explore craters and test rocks for signs of past life. Thin clouds of carbon dioxide drift above freezing plains at night."
+        default: "Red dust stretches across the quiet valleys of Mars. Olympus Mons rises higher than any volcano on Earth. Ancient river channels hint at water in the past. Robotic rovers explore craters and rocks."
       aspect:
-        description: "Formát: 9x16 alebo 16x9"
+        description: "Format: 9x16 alebo 16x9"
         required: true
         default: "9x16"
 
@@ -28,7 +28,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg espeak-ng curl jq python3
 
-      - name: Fetch space footage, render clips, audio and final MP4
+      - name: Render space video
         shell: bash
         run: |
           set -e
@@ -45,38 +45,22 @@ jobs:
           fi
 
           TOPIC_ENC=$(python3 -c 'import urllib.parse, sys; print(urllib.parse.quote(sys.argv[1]))' "${{ inputs.topic }}")
-
           curl -fsSL "https://images-api.nasa.gov/search?q=${TOPIC_ENC}&media_type=video" -o work/nasa_vid.json || echo '{"collection":{"items":[]}}' > work/nasa_vid.json
           curl -fsSL "https://images-api.nasa.gov/search?q=${TOPIC_ENC}&media_type=image" -o work/nasa_img.json || echo '{"collection":{"items":[]}}' > work/nasa_img.json
 
           mapfile -t VID_URLS < <(
-            jq -r '.collection.items[].href // empty' work/nasa_vid.json | head -n 12 | while read -r HREF; do
+            jq -r '.collection.items[].href // empty' work/nasa_vid.json | head -n 10 | while read -r HREF; do
               curl -fsSL "$HREF" 2>/dev/null | jq -r '.[] | select(endswith(".mp4"))' 2>/dev/null | head -n 1
             done
           )
 
           mapfile -t IMG_URLS < <(
-            jq -r '.collection.items[].links[]? | select(.render=="preview") | .href // empty' work/nasa_img.json | head -n 15
+            jq -r '.collection.items[].links[]? | select(.render=="preview") | .href // empty' work/nasa_img.json | head -n 12
           )
 
-          echo "Nájdených NASA videí: ${#VID_URLS[@]}, NASA fotiek: ${#IMG_URLS[@]}"
-
           printf "%s\n" "${{ inputs.script_text }}" | tr '.' '\n' | sed '/^[[:space:]]*$/d' > work/lines.txt
-
           IDX=0
-          CUR_TIME=0
-
-          format_srt_time() {
-            python3 -c '
-import sys
-t = float(sys.argv[1])
-h = int(t // 3600)
-m = int((t % 3600) // 60)
-s = int(t % 60)
-ms = int((t - int(t)) * 1000)
-print(f"{h:02d}:{m:02d}:{s:02d},{ms:03d}")
-' "$1"
-          }
+          CUR=0
           
           while IFS= read -r LINE; do
             CLEAN=$(echo "$LINE" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
@@ -88,16 +72,11 @@ print(f"{h:02d}:{m:02d}:{s:02d},{ms:03d}")
             DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$VOICE" || echo "3.5")
             DUR=$(awk "BEGIN { d = $DUR + 0.5; if (d < 3.5) d = 3.5; printf \"%.2f\", d }")
 
-            START_SRT=$(format_srt_time "$CUR_TIME")
-            END_T=$(awk "BEGIN { printf \"%.2f\", $CUR_TIME + $DUR }")
-            END_SRT=$(format_srt_time "$END_T")
-            {
-              echo "$IDX"
-              echo "$START_SRT --> $END_SRT"
-              echo "$CLEAN"
-              echo ""
-            } >> subtitles.srt
-            CUR_TIME="$END_T"
+            START_SRT=$(python3 -c 'import sys; t=float(sys.argv[1]); h=int(t//3600); m=int((t%3600)//60); s=int(t%60); ms=int((t-int(t))*1000); print(f"{h:02d}:{m:02d}:{s:02d},{ms:03d}")' "$CUR")
+            END_T=$(awk "BEGIN { printf \"%.2f\", $CUR + $DUR }")
+            END_SRT=$(python3 -c 'import sys; t=float(sys.argv[1]); h=int(t//3600); m=int((t%3600)//60); s=int(t%60); ms=int((t-int(t))*1000); print(f"{h:02d}:{m:02d}:{s:02d},{ms:03d}")' "$END_T")
+            printf "%s\n%s --> %s\n%s\n\n" "$IDX" "$START_SRT" "$END_SRT" "$CLEAN" >> subtitles.srt
+            CUR="$END_T"
 
             MUSIC="work/music_${IDX}.wav"
             FREQ=$((105 + (IDX * 29) % 95))
@@ -106,11 +85,11 @@ print(f"{h:02d}:{m:02d}:{s:02d},{ms:03d}")
               -af "lowpass=f=320,volume=0.06,afade=t=in:st=0:d=0.4,afade=t=out:st=${FADE_OUT}:d=0.4" \
               "$MUSIC" >/dev/null 2>&1
 
-            MIX_AUDIO="work/mix_${IDX}.wav"
+            MIX="work/mix_${IDX}.wav"
             ffmpeg -y -i "$VOICE" -i "$MUSIC" \
               -filter_complex "[0:a]volume=1.35[v];[1:a]volume=0.65[m];[v][m]amix=inputs=2:duration=longest[a]" \
-              -map "[a]" "$MIX_AUDIO" >/dev/null 2>&1
-
+              -map "[a]" "$MIX" >/dev/null 2>&1
+              
             CLIP="work/clip_${IDX}.mp4"
             GOT_REAL_MEDIA=0
 
@@ -118,7 +97,7 @@ print(f"{h:02d}:{m:02d}:{s:02d},{ms:03d}")
               V_URL="${VID_URLS[$(( (IDX - 1) % ${#VID_URLS[@]} ))]}"
               RAW_V="footage/raw_${IDX}.mp4"
               if curl -fsSL --max-time 25 "$V_URL" -o "$RAW_V" && [ -s "$RAW_V" ]; then
-                if ffmpeg -y -stream_loop -1 -i "$RAW_V" -t "$DUR" -i "$MIX_AUDIO" \
+                if ffmpeg -y -stream_loop -1 -i "$RAW_V" -t "$DUR" -i "$MIX" \
                   -vf "scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=24" \
                   -c:v libx264 -preset veryfast -crf 23 -pix_fmt yuv420p -c:a aac -b:a 128k -map 0:v:0 -map 1:a:0 -shortest "$CLIP" >/dev/null 2>&1; then
                   GOT_REAL_MEDIA=1
@@ -131,7 +110,7 @@ print(f"{h:02d}:{m:02d}:{s:02d},{ms:03d}")
               RAW_I="footage/raw_${IDX}.jpg"
               if curl -fsSL --max-time 20 "$I_URL" -o "$RAW_I" && [ -s "$RAW_I" ]; then
                 FRAMES=$(awk "BEGIN { printf \"%d\", ($DUR * 24) + 1 }")
-                if ffmpeg -y -loop 1 -i "$RAW_I" -i "$MIX_AUDIO" \
+                if ffmpeg -y -loop 1 -i "$RAW_I" -i "$MIX" \
                   -vf "scale=1600:-1,zoompan=z='min(zoom+0.0012,1.25)':d=${FRAMES}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=${W}x${H}:fps=24" \
                   -t "$DUR" -c:v libx264 -preset veryfast -crf 23 -pix_fmt yuv420p -c:a aac -b:a 128k -map 0:v:0 -map 1:a:0 -shortest "$CLIP" >/dev/null 2>&1; then
                   GOT_REAL_MEDIA=1
@@ -145,7 +124,7 @@ print(f"{h:02d}:{m:02d}:{s:02d},{ms:03d}")
               BG_B=$((35 + (IDX * 41) % 105))
               HEX=$(printf "%02x%02x%02x" "$BG_R" "$BG_G" "$BG_B")
               ffmpeg -y -f lavfi -i "color=c=0x${HEX}:s=${W}x${H}:d=${DUR}:r=24" \
-                -i "$MIX_AUDIO" \
+                -i "$MIX" \
                 -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -b:a 128k -shortest "$CLIP" >/dev/null 2>&1
             fi
 
